@@ -1,23 +1,23 @@
-# [cite_start]SIC - Sistema Integrado de Caronas [cite: 397]
+# SIC - Sistema Integrado de Caronas
 
-[cite_start]O **SIC** é uma aplicação mobile desenvolvida para intermediar a oferta e a procura de caronas na cidade de Sobral e região[cite: 403]. [cite_start]O projeto visa facilitar o deslocamento em viagens de curtas ou longas distâncias, promovendo a integração da comunidade[cite: 403].
+O **SIC** é uma aplicação mobile desenvolvida para intermediar a oferta e a procura de caronas na cidade de Sobral e região. O projeto visa facilitar o deslocamento em viagens de curtas ou longas distâncias, promovendo a integração da comunidade[cite: 403].
 
 ## 🎯 Objetivos do Projeto
-* [cite_start]**Plataforma Exclusiva:** Acesso mediado por validação de e-mail, telefone ou CPF[cite: 405].
-* [cite_start]**Comunicação Facilitada:** Chat interno para interação entre motoristas e passageiros[cite: 406].
-* [cite_start]**Mobilidade Urbana:** Redução de dificuldades de deslocamento para locais com pouco transporte[cite: 407].
-* [cite_start]**Economia:** Divisão igualitária de custos de transporte entre os usuários[cite: 408, 409].
+* **Plataforma Exclusiva:** Acesso mediado por validação de e-mail, telefone ou CPF[cite: 405].
+* **Comunicação Facilitada:** Chat interno para interação entre motoristas e passageiros[cite: 406].
+* **Mobilidade Urbana:** Redução de dificuldades de deslocamento para locais com pouco transporte[cite: 407].
+* **Economia:** Divisão igualitária de custos de transporte entre os usuários[cite: 408, 409].
 
 ## 🛠️ Tecnologias e Arquitetura
-[cite_start]A stack tecnológica definida para o projeto inclui[cite: 470]:
-* [cite_start]**Front-end:** React (Mobile responsivo)[cite: 485].
-* [cite_start]**Back-end:** Express (Node.js) com APIs RESTful[cite: 486].
-* [cite_start]**Banco de Dados & Auth:** Supabase (BaaS) para autenticação, base de dados e segurança (Row Level Security)[cite: 487, 492].
+A stack tecnológica definida para o projeto inclui[cite: 470]:
+* **Front-end:** React (Mobile responsivo)[cite: 485].
+* **Back-end:** Express (Node.js) com APIs RESTful[cite: 486].
+* **Banco de Dados & Auth:** Supabase (BaaS) para autenticação, base de dados e segurança (Row Level Security).
 
 ## 🚀 Escopo do MVP
-[cite_start]O desenvolvimento está dividido em quatro etapas fundamentais[cite: 441]:
-1. [cite_start]**Fundação e Segurança:** Modelagem no Supabase, autenticação robusta e perfis de usuário[cite: 442, 443, 444].
-2. [cite_start]**Motor de Caronas:** Cadastro de rotas pelos motoristas e busca/solicitação por passageiros[cite: 446, 447, 448].
+O desenvolvimento está dividido em quatro etapas fundamentais[cite: 441]:
+1. **Fundação e Segurança:** Modelagem no Supabase, autenticação robusta e perfis de usuário[cite: 442, 443, 444].
+2. **Motor de Caronas:** Cadastro de rotas pelos motoristas e busca/solicitação por passageiros[cite: 446, 447, 448].
 3. [cite_start]**Comunicação:** Chat interno e acompanhamento do status da viagem em tempo real[cite: 450, 451, 452].
 4. [cite_start]**Finalização e Reputação:** Cálculo de custos, histórico de viagens e sistema de avaliação por estrelas[cite: 453, 454, 455].
 
