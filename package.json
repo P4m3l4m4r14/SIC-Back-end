@@ -1,0 +1,41 @@
+{
+  "name": "sic-back-end",
+  "version": "1.0.0",
+  "description": "O **SIC** é uma aplicação mobile desenvolvida para intermediar a oferta e a procura de caronas na cidade de Sobral e região. O projeto visa facilitar o deslocamento em viagens de curtas ou longas distâncias, promovendo a integração da comunidade[cite: 403].",
+  "main": "index.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/presentation/server.ts",
+    "start": "ts-node src/presentation/server.ts",
+    "seed": "ts-node src/shared/utils/seedUser.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/P4m3l4m4r14/SIC-Back-end.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/P4m3l4m4r14/SIC-Back-end/issues"
+  },
+  "homepage": "https://github.com/P4m3l4m4r14/SIC-Back-end#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.105.4",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.7.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^6.0.3"
+  }
+}
