@@ -47,7 +47,3 @@ Crie um arquivo .env na raiz do projeto e preencha as variáveis necessárias (c
    npm run dev
 ```
 A aplicação agora deve estar rodando localmente (geralmente em http://localhost:3000 ou na porta configurada no seu .env).
-
-### Dicas extras:
-* **Preencha os links:** Lembre-se de trocar `SEU_USUARIO` e `NOME_DO_REPOSITORIO` no link do `git clone` pelo URL real do seu GitHub.
-* **Scripts do `package.json`:** O comando `npm run dev` pressupõe que você tenha configurado um script "dev" no seu `package.json` (como o `nodemon` ou `tsx` para rodar o Express). Se for diferente, basta ajustar no texto!
