@@ -4,9 +4,8 @@
   "description": "O **SIC** é uma aplicação mobile desenvolvida para intermediar a oferta e a procura de caronas na cidade de Sobral e região. O projeto visa facilitar o deslocamento em viagens de curtas ou longas distâncias, promovendo a integração da comunidade[cite: 403].",
   "main": "index.js",
   "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only src/presentation/server.ts",
-    "start": "ts-node src/presentation/server.ts",
-    "seed": "ts-node src/shared/utils/seedUser.ts",
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "start": "ts-node src/server.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
