@@ -1,16 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY;
-
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error('SUPABASE_URL and SUPABASE_KEY must be provided in environment variables.');
-}
-
-export const supabase = createClient(supabaseUrl.trim(), supabaseKey.trim());
+import { supabase } from "../config/supabaseClient";
 
 export interface IUserAttributes {
   id: number;
@@ -61,7 +49,7 @@ export class User implements IUserAttributes {
 
   public static async findByEmail(email: string): Promise<User | null> {
     const { data, error } = await supabase
-      .from('User')
+      .from('public.User')
       .select('*')
       .eq('email', email)
       .maybeSingle();
@@ -89,7 +77,7 @@ export class User implements IUserAttributes {
 
   public static async findByUsername(username: string): Promise<User | null> {
         const { data, error } = await supabase
-            .from('User')
+            .from('public.User')
             .select('*')
             .eq('username', username)
             .maybeSingle();
