@@ -25,6 +25,7 @@ export interface IUserAttributes {
   bornDate?: Date;
   age?: number;
   fone?: string;
+  profilePhoto?: string;
 }
 
 export class User implements IUserAttributes {
@@ -40,6 +41,7 @@ export class User implements IUserAttributes {
   public readonly bornDate?: Date;
   public readonly age?: number;
   public readonly fone?: string;
+  public readonly profilePhoto?: string;
 
   constructor(props: IUserAttributes) {
     this.id = props.id;
@@ -54,6 +56,7 @@ export class User implements IUserAttributes {
     this.bornDate = props.bornDate;
     this.age = props.age;
     this.fone = props.fone;
+    this.profilePhoto = props.profilePhoto;
   }
 
   public static async findByEmail(email: string): Promise<User | null> {
@@ -80,6 +83,20 @@ export class User implements IUserAttributes {
       bornDate: data.born_date ? new Date(data.born_date) : undefined,
       age: data.age,
       fone: data.fone,
+      profilePhoto: data.profile_photo,
     });
   }
+
+  public static async findByUsername(username: string): Promise<User | null> {
+        const { data, error } = await supabase
+            .from('User')
+            .select('*')
+            .eq('username', username)
+            .maybeSingle();
+
+        if (error || !data) {
+            return null;
+        }
+        return new User(data);
+    }
 }
