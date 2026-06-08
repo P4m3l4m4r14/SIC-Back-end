@@ -68,10 +68,8 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
   try{
     const {email, username, senha, name, cpf, fone, profilePhoto, bornDate} = req.body;
-    
-    let user = null;
 
-    if(!email || !senha || !name || !cpf || !bornDate){
+    if(!email || !senha || !name || !cpf || !bornDate || !username){
       res.status(400).json({error: 'Há dados faltando!'})
     }
 
@@ -79,13 +77,24 @@ export async function register(req: Request, res: Response, next: NextFunction):
       res.status(400).json({error: 'Foto de perfil é obrigatória'})
     }
 
-    const {data: authData, error: authError} = await supabase.auth.signUp({
+    if(await User.findByEmail(email)){
+      res.status(400).json({error: 'E-mail já cadastrado'})
+    }
+    if(await User.findByUsername(username)){
+      res.status(400).json({error: 'Nome de usuário já cadastrado'})
+    }
+    if(await User.findByCPF(cpf)){
+      res.status(400).json({error: 'CPF já cadastrado'})
+    }
+
+    const {data: authData, error: authError} = await supabase.auth.admin.createUser({
       email: email,
       password: senha,
+      email_confirm: true,
     });
 
     if(authError){
-      res.status(400).json({ erro: authError.message });
+      res.status(400).json({ status: 'error', erro: authError.message });
       return;
     }
 
@@ -96,7 +105,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
       .from('User')
       .insert([
         {
-          id: authData.user!.id,
+          id: authData.user.id,
           email: email,
           username: username,
           senha: senhaCriptografada,
@@ -110,7 +119,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
       .select();
     
     if (dbError){
-      res.status(400).json({ erro: dbError.message});
+      res.status(400).json({ status: 'error', erro: dbError.message});
       return;
     }
 
@@ -119,15 +128,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
       usuario: userData[0]
     });
 
-  }catch (error: any) {
-        // 1. Imprime o erro real e detalhado no terminal
-        console.error("🚨 ERRO FATAL NO CADASTRO:", error);
-
-        // 2. Devolve o erro real para o Thunder Client (Apenas para testes!)
-        res.status(500).json({ 
-            status: 'error', 
-            message: 'Erro interno do servidor.',
-            causa_real: error.message || error
-        });
-    }
+  }catch (error) {
+    next(error);
+  }
 }
