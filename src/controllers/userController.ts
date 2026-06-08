@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/userModel';
-import { supabase } from '../models/userModel';
+import { supabase } from '../config/supabaseClient';
 import { error } from 'node:console';
 
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -67,13 +67,15 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
 
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
   try{
-    const {email, username, senha, name, cpf, fone, photo, bornDate} = req.body;
+    const {email, username, senha, name, cpf, fone, profilePhoto, bornDate} = req.body;
+    
+    let user = null;
 
-    if(!email || !senha || !name || !cpf || bornDate){
+    if(!email || !senha || !name || !cpf || !bornDate){
       res.status(400).json({error: 'Há dados faltando!'})
     }
 
-    if(!photo){
+    if(!profilePhoto){
       res.status(400).json({error: 'Foto de perfil é obrigatória'})
     }
 
@@ -94,13 +96,15 @@ export async function register(req: Request, res: Response, next: NextFunction):
       .from('User')
       .insert([
         {
+          id: authData.user!.id,
           email: email,
           username: username,
           senha: senhaCriptografada,
           name: name,
           cpf: cpf,
+          born_date: bornDate,
           fone: fone,
-          profilePhoto: photo,
+          profile_photo: profilePhoto,
         }
       ])
       .select();
@@ -115,8 +119,15 @@ export async function register(req: Request, res: Response, next: NextFunction):
       usuario: userData[0]
     });
 
-  }catch(error){
-    next(error);
-  }
+  }catch (error: any) {
+        // 1. Imprime o erro real e detalhado no terminal
+        console.error("🚨 ERRO FATAL NO CADASTRO:", error);
 
+        // 2. Devolve o erro real para o Thunder Client (Apenas para testes!)
+        res.status(500).json({ 
+            status: 'error', 
+            message: 'Erro interno do servidor.',
+            causa_real: error.message || error
+        });
+    }
 }
