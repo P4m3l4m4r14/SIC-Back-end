@@ -21,7 +21,7 @@
   },
   "homepage": "https://github.com/P4m3l4m4r14/SIC-Back-end#readme",
   "dependencies": {
-    "@supabase/supabase-js": "^2.105.4",
+    "@supabase/supabase-js": "^2.107.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
