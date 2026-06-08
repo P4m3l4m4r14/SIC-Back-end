@@ -58,8 +58,54 @@ export class User implements IUserAttributes {
       return null;
     }
 
+    return User.fromData(data);
+  }
+
+  public static async findById(id: string): Promise<User | null> {
+    const { data, error } = await supabase
+      .from('User')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error || !data) {
+      return null;
+    }
+
+    return User.fromData(data);
+  }
+
+  public static async findByUsername(username: string): Promise<User | null> {
+    const { data, error } = await supabase
+      .from('User')
+      .select('*')
+      .eq('username', username)
+      .maybeSingle();
+
+    if (error || !data) {
+      return null;
+    }
+
+    return User.fromData(data);
+  }
+
+  public static async findByCPF(cpf: string): Promise<User | null> {
+    const { data, error } = await supabase
+      .from('User')
+      .select('*')
+      .eq('cpf', cpf)
+      .maybeSingle();
+
+    if (error || !data) {
+      return null;
+    }
+
+    return User.fromData(data);
+  }
+
+  private static fromData(data: any): User {
     return new User({
-      id: data.user_id,
+      id: data.id ?? data.user_id,
       cpf: data.cpf,
       name: data.name,
       email: data.email,
@@ -74,31 +120,4 @@ export class User implements IUserAttributes {
       profilePhoto: data.profile_photo,
     });
   }
-
-  public static async findByUsername(username: string): Promise<User | null> {
-    const { data, error } = await supabase
-        .from('User')
-        .select('*')
-        .eq('username', username)
-        .maybeSingle();
-
-    if (error || !data) {
-        return null;
-    }
-    return new User(data);
-  }
-
-  public static async findByCPF(cpf: string): Promise<User | null> {
-    const { data, error } = await supabase
-        .from('User')
-        .select('*')
-        .eq('cpf', cpf)
-        .maybeSingle();
-
-    if (error || !data) {
-        return null;
-    }
-    return new User(data);
-  }
-
 }
