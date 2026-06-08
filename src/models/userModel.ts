@@ -76,15 +76,29 @@ export class User implements IUserAttributes {
   }
 
   public static async findByUsername(username: string): Promise<User | null> {
-        const { data, error } = await supabase
-            .from('User')
-            .select('*')
-            .eq('username', username)
-            .maybeSingle();
+    const { data, error } = await supabase
+        .from('User')
+        .select('*')
+        .eq('username', username)
+        .maybeSingle();
 
-        if (error || !data) {
-            return null;
-        }
-        return new User(data);
+    if (error || !data) {
+        return null;
     }
+    return new User(data);
+  }
+
+  public static async findByCPF(cpf: string): Promise<User | null> {
+    const { data, error } = await supabase
+        .from('User')
+        .select('*')
+        .eq('cpf', cpf)
+        .maybeSingle();
+
+    if (error || !data) {
+        return null;
+    }
+    return new User(data);
+  }
+
 }
