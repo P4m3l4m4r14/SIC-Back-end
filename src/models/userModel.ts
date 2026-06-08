@@ -1,7 +1,7 @@
 import { supabase } from "../config/supabaseClient";
 
 export interface IUserAttributes {
-  id: number;
+  id: string;
   cpf: string;
   name: string;
   email: string;
@@ -17,7 +17,7 @@ export interface IUserAttributes {
 }
 
 export class User implements IUserAttributes {
-  public readonly id: number;
+  public readonly id: string;
   public readonly cpf: string;
   public readonly name: string;
   public readonly email: string;
@@ -49,7 +49,7 @@ export class User implements IUserAttributes {
 
   public static async findByEmail(email: string): Promise<User | null> {
     const { data, error } = await supabase
-      .from('public.User')
+      .from('User')
       .select('*')
       .eq('email', email)
       .maybeSingle();
@@ -77,7 +77,7 @@ export class User implements IUserAttributes {
 
   public static async findByUsername(username: string): Promise<User | null> {
         const { data, error } = await supabase
-            .from('public.User')
+            .from('User')
             .select('*')
             .eq('username', username)
             .maybeSingle();
