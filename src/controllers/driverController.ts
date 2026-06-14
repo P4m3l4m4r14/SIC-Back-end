@@ -1,13 +1,15 @@
 import { Request, Response, NextFunction } from 'express';
 import { User } from '../models/userModel';
+import { Car } from '../models/carModel';
 import { Cnh, Driver } from '../models/driverModel';
 
 export async function registerDriver(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { userId, cnhNumber, picFront, picBack, expiredDate } = req.body;
+    const { userId, cnhNumber, crlv, plate, carName } = req.body;
+    const normalizedPlate = plate?.toUpperCase();
 
-    if (!userId || !cnhNumber) {
-      res.status(400).json({ status: 'error', message: 'userId e cnhNumber são obrigatórios.' });
+    if (!userId || !cnhNumber || !crlv || !normalizedPlate || !carName) {
+      res.status(400).json({ status: 'error', message: 'userId, cnhNumber, crlv, plate e carName são obrigatórios.' });
       return;
     }
 
@@ -26,10 +28,17 @@ export async function registerDriver(req: Request, res: Response, next: NextFunc
       return;
     }
 
-    await Cnh.create(cnhNumber, picFront, picBack, expiredDate);
-    const driver = await Driver.create(userId, cnhNumber);
+    if (await Car.findByPlate(normalizedPlate)) {
+      res.status(409).json({ status: 'error', message: 'Carro já cadastrado.' });
+      return;
+    }
 
-    res.status(201).json({ driver });
+    await Cnh.create(cnhNumber);
+    const driver = await Driver.create(userId, cnhNumber);
+    const car = await Car.create({ driverId: driver.id, carName, plate: normalizedPlate, crlv });
+    await Driver.updateCarId(driver.id, car.carId);
+
+    res.status(201).json({ driver, car });
   } catch (error) {
     next(error);
   }
