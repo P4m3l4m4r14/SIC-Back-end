@@ -2,20 +2,28 @@ import { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/userModel';
+import { supabase } from '../config/supabaseClient';
+import { error } from 'node:console';
 
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { email, senha } = req.body;
+    const { email, senha, username } = req.body;
 
-    if (!email || !senha) {
-      res.status(400).json({ status: 'error', message: 'E-mail e senha são obrigatórios.' });
+    if((!username && !username) || !senha){
+      res.status(400).json({ status: 'error', message: 'Informe seu e-mail ou nome de usuário e a sua senha' });
       return;
     }
 
-    const user = await User.findByEmail(email);
+    let user = null;
+
+    if(email){
+      user = await User.findByEmail(email);
+    }else if(username){
+      user = await User.findByUsername(username);
+    }
 
     if (!user) {
-      res.status(401).json({ status: 'error', message: 'E-mail ou senha incorretos.' });
+      res.status(401).json({ status: 'error', message: 'Credenciais incorretas' });
       return;
     }
 
@@ -53,6 +61,74 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
       },
     });
   } catch (error) {
+    next(error);
+  }
+}
+
+export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try{
+    const {email, username, senha, name, cpf, fone, profilePhoto, bornDate} = req.body;
+
+    if(!email || !senha || !name || !cpf || !bornDate || !username){
+      res.status(400).json({error: 'Há dados faltando!'})
+    }
+
+    if(!profilePhoto){
+      res.status(400).json({error: 'Foto de perfil é obrigatória'})
+    }
+
+    if(await User.findByEmail(email)){
+      res.status(400).json({error: 'E-mail já cadastrado'})
+    }
+    if(await User.findByUsername(username)){
+      res.status(400).json({error: 'Nome de usuário já cadastrado'})
+    }
+    if(await User.findByCPF(cpf)){
+      res.status(400).json({error: 'CPF já cadastrado'})
+    }
+
+    const {data: authData, error: authError} = await supabase.auth.admin.createUser({
+      email: email,
+      password: senha,
+      email_confirm: true,
+    });
+
+    if(authError){
+      res.status(400).json({ status: 'error', erro: authError.message });
+      return;
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const senhaCriptografada = await bcrypt.hash(senha, salt);
+
+    const {data: userData, error: dbError} = await supabase
+      .from('User')
+      .insert([
+        {
+          id: authData.user.id,
+          email: email,
+          username: username,
+          senha: senhaCriptografada,
+          name: name,
+          cpf: cpf,
+          born_date: bornDate,
+          fone: fone,
+          profile_photo: profilePhoto,
+        }
+      ])
+      .select();
+    
+    if (dbError){
+      res.status(400).json({ status: 'error', erro: dbError.message});
+      return;
+    }
+
+    res.status(201).json({
+      message: 'Usuário cadastrado com sucesso!',
+      usuario: userData[0]
+    });
+
+  }catch (error) {
     next(error);
   }
 }
