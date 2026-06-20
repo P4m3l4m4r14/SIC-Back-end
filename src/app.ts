@@ -3,6 +3,7 @@ import cors from 'cors';
 import { userRoutes } from './routes/userRoutes';
 import { driverRoutes } from './routes/driverRoutes';
 import { carRoutes } from './routes/carRoutes';
+import { evaluationRoutes } from './routes/evaluationRoutes';
 
 const app = express();
 
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use('/auth', userRoutes);
 app.use('/drivers', driverRoutes);
 app.use('/cars', carRoutes);
+app.use('/caronas', evaluationRoutes);
 
 
 app.use((error: Error, req: Request, res: Response, next: NextFunction): void => {
