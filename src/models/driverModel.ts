@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { supabase } from '../config/supabaseClient';
 
 export class Cnh {
@@ -16,14 +17,14 @@ export interface IDriverAttributes {
   id: string;
   userId: string;
   cnhNumber: string;
-  carId?: number;
+  carId?: string;
 }
 
 export class Driver implements IDriverAttributes {
   public readonly id: string;
   public readonly userId: string;
   public readonly cnhNumber: string;
-  public readonly carId?: number;
+  public readonly carId?: string;
 
   constructor(props: IDriverAttributes) {
     this.id = props.id;
@@ -33,23 +34,37 @@ export class Driver implements IDriverAttributes {
   }
 
   public static async findById(id: string): Promise<Driver | null> {
-    const { data, error } = await supabase.from('driver').select('*').eq('id', id).maybeSingle();
-    return error || !data ? null : new Driver({ id: data.id, userId: data.user_id, cnhNumber: data.cnh_number, carId: data.car_id });
+    const { data, error } = await supabase.from('driver').select('*').eq('driver_id', id).maybeSingle();
+    return error || !data ? null : Driver.fromData(data);
   }
 
   public static async findByUserId(userId: string): Promise<Driver | null> {
     const { data, error } = await supabase.from('driver').select('*').eq('user_id', userId).maybeSingle();
-    return error || !data ? null : new Driver({ id: data.id, userId: data.user_id, cnhNumber: data.cnh_number, carId: data.car_id });
+    return error || !data ? null : Driver.fromData(data);
   }
 
   public static async create(userId: string, cnhNumber: string): Promise<Driver> {
-    const { data, error } = await supabase.from('driver').insert({ user_id: userId, cnh_number: cnhNumber }).select().single();
+    const { data, error } = await supabase
+      .from('driver')
+      .insert({ driver_id: randomUUID(), user_id: userId, cnh_number: cnhNumber })
+      .select()
+      .single();
+
     if (error) throw error;
-    return new Driver({ id: data.id, userId: data.user_id, cnhNumber: data.cnh_number, carId: data.car_id });
+    return Driver.fromData(data);
   }
 
-  public static async updateCarId(id: string, carId: number): Promise<void> {
-    const { error } = await supabase.from('driver').update({ car_id: carId }).eq('id', id);
+  public static async updateCarId(id: string, carId: string): Promise<void> {
+    const { error } = await supabase.from('driver').update({ car_id: carId }).eq('driver_id', id);
     if (error) throw error;
+  }
+
+  private static fromData(data: any): Driver {
+    return new Driver({
+      id: data.driver_id ?? data.id,
+      userId: data.user_id,
+      cnhNumber: data.cnh_number,
+      carId: data.car_id,
+    });
   }
 }

@@ -10,7 +10,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     const { email, senha, username } = req.body;
 
     if((!username && !username) || !senha){
-      res.status(400).json({ status: 'error', message: 'Informe seu e-mail ou nome de usuário e a sua senha' });
+      res.status(400).json({ status: 'error', message: 'Informe seu e-mail ou nome de usuÃ¡rio e a sua senha' });
       return;
     }
 
@@ -28,7 +28,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     }
 
     if (!user.senha) {
-      res.status(400).json({ status: 'error', message: 'Senha não cadastrada para este usuário.' });
+      res.status(400).json({ status: 'error', message: 'Senha nÃ£o cadastrada para este usuÃ¡rio.' });
       return;
     }
 
@@ -70,21 +70,21 @@ export async function register(req: Request, res: Response, next: NextFunction):
     const {email, username, senha, name, cpf, fone, profilePhoto, bornDate} = req.body;
 
     if(!email || !senha || !name || !cpf || !bornDate || !username){
-      res.status(400).json({error: 'Há dados faltando!'})
+      res.status(400).json({error: 'HÃ¡ dados faltando!'})
     }
 
     if(!profilePhoto){
-      res.status(400).json({error: 'Foto de perfil é obrigatória'})
+      res.status(400).json({error: 'Foto de perfil Ã© obrigatÃ³ria'})
     }
 
     if(await User.findByEmail(email)){
-      res.status(400).json({error: 'E-mail já cadastrado'})
+      res.status(400).json({error: 'E-mail jÃ¡ cadastrado'})
     }
     if(await User.findByUsername(username)){
-      res.status(400).json({error: 'Nome de usuário já cadastrado'})
+      res.status(400).json({error: 'Nome de usuÃ¡rio jÃ¡ cadastrado'})
     }
     if(await User.findByCPF(cpf)){
-      res.status(400).json({error: 'CPF já cadastrado'})
+      res.status(400).json({error: 'CPF jÃ¡ cadastrado'})
     }
 
     const {data: authData, error: authError} = await supabase.auth.admin.createUser({
@@ -105,7 +105,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
       .from('User')
       .insert([
         {
-          id: authData.user.id,
+          user_id: authData.user.id,
           email: email,
           username: username,
           senha: senhaCriptografada,
@@ -124,7 +124,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
     }
 
     res.status(201).json({
-      message: 'Usuário cadastrado com sucesso!',
+      message: 'UsuÃ¡rio cadastrado com sucesso!',
       usuario: userData[0]
     });
 
