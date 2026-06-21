@@ -9,8 +9,8 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
   try {
     const { email, senha, username } = req.body;
 
-    if((!username && !username) || !senha){
-      res.status(400).json({ status: 'error', message: 'Informe seu e-mail ou nome de usuÃ¡rio e a sua senha' });
+    if((!username && !senha) || (!senha && !email)){
+      res.status(400).json({ status: 'error', message: 'Informe seu e-mail ou nome de usuário e a sua senha' });
       return;
     }
 
