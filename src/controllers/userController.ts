@@ -123,9 +123,15 @@ export async function register(req: Request, res: Response, next: NextFunction):
       return;
     }
 
+    const newuser = userData[0];
+
     res.status(201).json({
+      status: 'success',
       message: 'UsuÃ¡rio cadastrado com sucesso!',
-      usuario: userData[0]
+      user:{
+        id: newuser.user_id,
+        name: newuser.name,
+      }
     });
 
   }catch (error) {
