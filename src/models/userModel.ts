@@ -65,7 +65,7 @@ export class User implements IUserAttributes {
     const { data, error } = await supabase
       .from('User')
       .select('*')
-      .eq('id', id)
+      .eq('user_id', id)
       .maybeSingle();
 
     if (error || !data) {
