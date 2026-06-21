@@ -6,12 +6,12 @@ function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function parsePositiveInt(value: unknown): number | null {
-  const numberValue = Number(Array.isArray(value) ? value[0] : value);
-  return Number.isInteger(numberValue) && numberValue > 0 ? numberValue : null;
+function requiredString(value: unknown): string | null {
+  const stringValue = Array.isArray(value) ? value[0] : value;
+  return typeof stringValue === 'string' && stringValue.trim() ? stringValue.trim() : null;
 }
 
-function buildNotification(status: CaronaPassengerStatus, caronaId: number, passengerId: number) {
+function buildNotification(status: CaronaPassengerStatus, caronaId: string, passengerId: string) {
   const accepted = status === 'aceito';
 
   return {
@@ -25,11 +25,11 @@ function buildNotification(status: CaronaPassengerStatus, caronaId: number, pass
 
 export async function requestCarona(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const caronaId = parsePositiveInt(req.params.caronaId);
-    const passengerId = parsePositiveInt(req.body.passengerId);
+    const caronaId = requiredString(req.params.caronaId);
+    const passengerId = requiredString(req.body.passengerId);
 
     if (!caronaId || !passengerId) {
-      res.status(400).json({ status: 'error', message: 'caronaId e passengerId numerico sao obrigatorios.' });
+      res.status(400).json({ status: 'error', message: 'caronaId e passengerId sao obrigatorios.' });
       return;
     }
 
@@ -52,7 +52,7 @@ export async function requestCarona(req: Request, res: Response, next: NextFunct
 
 export async function listCaronaRequests(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const caronaId = parsePositiveInt(req.params.caronaId);
+    const caronaId = requiredString(req.params.caronaId);
 
     if (!caronaId) {
       res.status(400).json({ status: 'error', message: 'caronaId invalido.' });
@@ -73,11 +73,11 @@ export async function listCaronaRequests(req: Request, res: Response, next: Next
 
 async function answerCaronaRequest(req: Request, res: Response, next: NextFunction, status: CaronaPassengerStatus): Promise<void> {
   try {
-    const caronaId = parsePositiveInt(req.params.caronaId);
-    const passengerId = parsePositiveInt(firstParam(req.params.passengerId));
+    const caronaId = requiredString(req.params.caronaId);
+    const passengerId = requiredString(firstParam(req.params.passengerId));
 
     if (!caronaId || !passengerId) {
-      res.status(400).json({ status: 'error', message: 'caronaId e passengerId numerico sao obrigatorios.' });
+      res.status(400).json({ status: 'error', message: 'caronaId e passengerId sao obrigatorios.' });
       return;
     }
 

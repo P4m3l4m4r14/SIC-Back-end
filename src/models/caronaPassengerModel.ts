@@ -1,25 +1,29 @@
+import { randomUUID } from 'crypto';
 import { supabase } from '../config/supabaseClient';
 
 export type CaronaPassengerStatus = 'pendente' | 'aceito' | 'recusado';
 
 export interface ICaronaPassengerAttributes {
-  caronaId: number;
-  passengerId: number;
+  id?: string;
+  caronaId: string;
+  passengerId: string;
   status?: CaronaPassengerStatus;
 }
 
 export class CaronaPassenger implements ICaronaPassengerAttributes {
-  public readonly caronaId: number;
-  public readonly passengerId: number;
+  public readonly id?: string;
+  public readonly caronaId: string;
+  public readonly passengerId: string;
   public readonly status?: CaronaPassengerStatus;
 
   constructor(props: ICaronaPassengerAttributes) {
+    this.id = props.id;
     this.caronaId = props.caronaId;
     this.passengerId = props.passengerId;
     this.status = props.status;
   }
 
-  public static async find(caronaId: number, passengerId: number): Promise<CaronaPassenger | null> {
+  public static async find(caronaId: string, passengerId: string): Promise<CaronaPassenger | null> {
     const { data, error } = await supabase
       .from('carona_passengers')
       .select('*')
@@ -30,10 +34,10 @@ export class CaronaPassenger implements ICaronaPassengerAttributes {
     return error || !data ? null : CaronaPassenger.fromData(data);
   }
 
-  public static async create(caronaId: number, passengerId: number): Promise<CaronaPassenger> {
+  public static async create(caronaId: string, passengerId: string): Promise<CaronaPassenger> {
     const { data, error } = await supabase
       .from('carona_passengers')
-      .insert({ carona_id: caronaId, passenger_id: passengerId })
+      .insert({ carona_passengers_id: randomUUID(), carona_id: caronaId, passenger_id: passengerId })
       .select()
       .single();
 
@@ -41,7 +45,7 @@ export class CaronaPassenger implements ICaronaPassengerAttributes {
     return CaronaPassenger.fromData(data);
   }
 
-  public static async updateStatus(caronaId: number, passengerId: number, status: CaronaPassengerStatus): Promise<CaronaPassenger> {
+  public static async updateStatus(caronaId: string, passengerId: string, status: CaronaPassengerStatus): Promise<CaronaPassenger> {
     const existing = await CaronaPassenger.find(caronaId, passengerId);
 
     if (!existing) {
@@ -49,13 +53,14 @@ export class CaronaPassenger implements ICaronaPassengerAttributes {
     }
 
     return new CaronaPassenger({
+      id: existing.id,
       caronaId: existing.caronaId,
       passengerId: existing.passengerId,
       status,
     });
   }
 
-  public static async listByCarona(caronaId: number): Promise<CaronaPassenger[]> {
+  public static async listByCarona(caronaId: string): Promise<CaronaPassenger[]> {
     const { data, error } = await supabase
       .from('carona_passengers')
       .select('*')
@@ -67,8 +72,9 @@ export class CaronaPassenger implements ICaronaPassengerAttributes {
 
   private static fromData(data: any): CaronaPassenger {
     return new CaronaPassenger({
-      caronaId: Number(data.carona_id),
-      passengerId: Number(data.passenger_id),
+      id: data.carona_passengers_id ?? data.id,
+      caronaId: data.carona_id,
+      passengerId: data.passenger_id,
       status: data.status,
     });
   }

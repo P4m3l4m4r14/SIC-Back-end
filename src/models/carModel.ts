@@ -1,7 +1,8 @@
+import { randomUUID } from 'crypto';
 import { supabase } from '../config/supabaseClient';
 
 export interface ICarAttributes {
-  carId: number;
+  carId: string;
   carName?: string;
   maxPassengers?: number;
   plate: string;
@@ -11,7 +12,7 @@ export interface ICarAttributes {
 }
 
 export class Car implements ICarAttributes {
-  public readonly carId: number;
+  public readonly carId: string;
   public readonly carName?: string;
   public readonly maxPassengers?: number;
   public readonly plate: string;
@@ -36,6 +37,7 @@ export class Car implements ICarAttributes {
 
   public static async create(props: Omit<ICarAttributes, 'carId'>): Promise<Car> {
     const { data, error } = await supabase.from('carro').insert({
+      car_id: randomUUID(),
       car_name: props.carName,
       max_passengers: props.maxPassengers,
       plate: props.plate,
