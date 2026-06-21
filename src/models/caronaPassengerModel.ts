@@ -1,17 +1,22 @@
 import { supabase } from '../config/supabaseClient';
 
+export type CaronaPassengerStatus = 'pendente' | 'aceito' | 'recusado';
+
 export interface ICaronaPassengerAttributes {
   caronaId: number;
   passengerId: number;
+  status?: CaronaPassengerStatus;
 }
 
 export class CaronaPassenger implements ICaronaPassengerAttributes {
   public readonly caronaId: number;
   public readonly passengerId: number;
+  public readonly status?: CaronaPassengerStatus;
 
   constructor(props: ICaronaPassengerAttributes) {
     this.caronaId = props.caronaId;
     this.passengerId = props.passengerId;
+    this.status = props.status;
   }
 
   public static async find(caronaId: number, passengerId: number): Promise<CaronaPassenger | null> {
@@ -36,6 +41,20 @@ export class CaronaPassenger implements ICaronaPassengerAttributes {
     return CaronaPassenger.fromData(data);
   }
 
+  public static async updateStatus(caronaId: number, passengerId: number, status: CaronaPassengerStatus): Promise<CaronaPassenger> {
+    const existing = await CaronaPassenger.find(caronaId, passengerId);
+
+    if (!existing) {
+      throw new Error('Solicitacao nao encontrada.');
+    }
+
+    return new CaronaPassenger({
+      caronaId: existing.caronaId,
+      passengerId: existing.passengerId,
+      status,
+    });
+  }
+
   public static async listByCarona(caronaId: number): Promise<CaronaPassenger[]> {
     const { data, error } = await supabase
       .from('carona_passengers')
@@ -50,6 +69,7 @@ export class CaronaPassenger implements ICaronaPassengerAttributes {
     return new CaronaPassenger({
       caronaId: Number(data.carona_id),
       passengerId: Number(data.passenger_id),
+      status: data.status,
     });
   }
 }
