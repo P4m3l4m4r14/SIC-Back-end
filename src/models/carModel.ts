@@ -50,6 +50,11 @@ export class Car implements ICarAttributes {
     return Car.fromData(data);
   }
 
+  public static async findById(carId: string): Promise<Car | null> {
+    const { data, error } = await supabase.from('carro').select('*').eq('car_id', carId).maybeSingle();
+    return error || !data ? null : Car.fromData(data);
+  }
+
   private static fromData(data: any): Car {
     return new Car({
       carId: data.car_id,
