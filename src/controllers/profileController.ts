@@ -3,11 +3,13 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/userModel';
 import { supabase } from '../config/supabaseClient';
+import { CustomRequest } from '../middleware/authMiddleware';
 
 
-export async function editPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function editPassword(req: CustomRequest, res: Response, next: NextFunction): Promise<void> {
   try{
-    const {senhaAntiga, senhaNova, userId} = req.body;
+    const {senhaAntiga, senhaNova} = req.body;
+    const userId = req.userId;
     let user = null;
 
     if(userId){
@@ -62,11 +64,38 @@ export async function editPassword(req: Request, res: Response, next: NextFuncti
   }
 }
 
-export async function editProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function editProfile(req: CustomRequest, res: Response, next: NextFunction): Promise<void> {
   try{
-    const {fone, profilePhoto, userId} = req.body;
+    const userId = req.userId;
+    const {fone, profilePhoto, name} = req.body;
+    let user = null;
 
-    
+    if(userId){
+      user = await User.findById(userId);
+      if(!user){
+        res.status(400).json({error: 'Usuário não encontrado'})
+        return;
+      }
+    }else{
+        res.status(400).json({error: 'Informe o ID do usuário'})
+        return;
+    }
+
+    if(!fone && !profilePhoto && !name){
+        res.status(400).json({error: 'Informe pelo menos um campo para atualizar'})
+        return;
+    }
+
+    if(fone){
+        supabase.from('User').update({fone: fone}).eq('id', userId);
+    }
+    if(profilePhoto){
+        supabase.from('User').update({profilePhoto: profilePhoto}).eq('id', userId);
+    }
+    if(name){
+        supabase.from('User').update({name: name}).eq('id', userId);
+    }
+
   }catch (error) {
     next(error);
   }
