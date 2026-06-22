@@ -24,7 +24,7 @@ export async function registerCar(req: Request, res: Response, next: NextFunctio
       return;
     }
 
-    const car = await Car.create({ driverId, carName, maxPassengers, plate: normalizedPlate, crlv, kmPerL });
+    const car = await Car.create({ driverId, carName, plate: normalizedPlate, crlv, kmPerL });
     await Driver.updateCarId(driverId, car.carId);
 
     res.status(201).json({ car });
