@@ -87,14 +87,16 @@ export async function editProfile(req: CustomRequest, res: Response, next: NextF
     }
 
     if(fone){
-        supabase.from('User').update({fone: fone}).eq('id', userId);
+        supabase.from('User').update({fone: fone}).eq('user_id', userId);
     }
     if(profilePhoto){
-        supabase.from('User').update({profilePhoto: profilePhoto}).eq('id', userId);
+        supabase.from('User').update({profilePhoto: profilePhoto}).eq('user_id', userId);
     }
     if(name){
-        supabase.from('User').update({name: name}).eq('id', userId);
+        supabase.from('User').update({name: name}).eq('user_id', userId);
     }
+    res.status(200).json({status: 'success', message: 'Perfil atualizado com sucesso.'});
+    return;
 
   }catch (error) {
     next(error);
