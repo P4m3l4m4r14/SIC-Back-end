@@ -19,6 +19,7 @@ export async function listarCaronas(req: Request, res: Response, next: NextFunct
       destino: optionalQueryString(req.query.destino),
       data: optionalQueryString(req.query.data),
       status: optionalQueryString(req.query.status),
+      driverId: optionalQueryString(req.query.driverId),
     });
 
     res.status(200).json({ caronas });

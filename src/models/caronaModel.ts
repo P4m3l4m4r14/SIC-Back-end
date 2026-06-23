@@ -22,6 +22,7 @@ export interface ICaronaFilters {
   destino?: string;
   data?: string;
   status?: string;
+  driverId?: string;
 }
 
 export class Carona implements ICaronaAtributos {
@@ -89,6 +90,10 @@ export class Carona implements ICaronaAtributos {
 
     if (filters.data?.trim()) {
       query = query.eq('date', filters.data.trim());
+    }
+
+    if (filters.driverId?.trim()) {
+      query = query.eq('driver_id', filters.driverId.trim());
     }
 
     const { data, error } = await query;

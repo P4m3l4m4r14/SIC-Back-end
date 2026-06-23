@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { CaronaPassenger, CaronaPassengerStatus } from '../models/caronaPassengerModel';
 import { Evaluation } from '../models/evaluationModel';
+import { supabase } from '../config/supabaseClient';
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -65,7 +66,32 @@ export async function listCaronaRequests(req: Request, res: Response, next: Next
     }
 
     const solicitacoes = await CaronaPassenger.listByCarona(caronaId);
-    res.status(200).json({ solicitacoes });
+    const passengerIds = solicitacoes.map((solicitacao) => solicitacao.passengerId);
+
+    const { data: users, error } = passengerIds.length > 0
+      ? await supabase
+        .from('User')
+        .select('user_id, name, email, fone')
+        .in('user_id', passengerIds)
+      : { data: [], error: null };
+
+    if (error) {
+      throw error;
+    }
+
+    const usersById = new Map((users ?? []).map((user) => [user.user_id, user]));
+    const solicitacoesComPassageiro = solicitacoes.map((solicitacao) => {
+      const passenger = usersById.get(solicitacao.passengerId);
+
+      return {
+        ...solicitacao,
+        passengerName: passenger?.name ?? 'Passageiro',
+        passengerEmail: passenger?.email,
+        passengerPhone: passenger?.fone,
+      };
+    });
+
+    res.status(200).json({ solicitacoes: solicitacoesComPassageiro });
   } catch (error) {
     next(error);
   }
