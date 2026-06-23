@@ -2,6 +2,31 @@ import { Request, Response, NextFunction } from 'express';
 import { Carona } from '../models/caronaModel';
 import { Car } from '../models/carModel';
 
+function getPassengerCount(maxPassageiros: unknown): number {
+  const passengerCount = Number(maxPassageiros);
+  return Number.isFinite(passengerCount) && passengerCount > 0 ? passengerCount : 4;
+}
+
+function optionalQueryString(value: unknown): string | undefined {
+  const queryValue = Array.isArray(value) ? value[0] : value;
+  return typeof queryValue === 'string' && queryValue.trim() ? queryValue.trim() : undefined;
+}
+
+export async function listarCaronas(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const caronas = await Carona.list({
+      origem: optionalQueryString(req.query.origem),
+      destino: optionalQueryString(req.query.destino),
+      data: optionalQueryString(req.query.data),
+      status: optionalQueryString(req.query.status),
+    });
+
+    res.status(200).json({ caronas });
+  } catch (erro) {
+    next(erro);
+  }
+}
+
 export async function calcularValorCarona(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const { idCarro, kmRodados, precoCombustivel, maxPassageiros } = req.body;
@@ -18,18 +43,19 @@ export async function calcularValorCarona(req: Request, res: Response, next: Nex
     }
 
     const consumoCarro = carro.kmPerL || 10;
-    const precoLitro = precoCombustivel || 6.00;
-    const passageiros = maxPassageiros || carro.maxPassengers || 4;
+    const precoLitro = Number(precoCombustivel) || 6.00;
+    const passageiros = getPassengerCount(maxPassageiros);
+    const distanciaKm = Number(kmRodados);
 
-    const custoCombustivel = (kmRodados / consumoCarro) * precoLitro;
+    const custoCombustivel = (distanciaKm / consumoCarro) * precoLitro;
     const valorPorPassageiro = parseFloat((custoCombustivel / passageiros).toFixed(2));
-    const emissaoCarbono = parseFloat((kmRodados * 0.12).toFixed(2));
+    const emissaoCarbono = parseFloat((distanciaKm * 0.12).toFixed(2));
 
     res.status(200).json({
       status: 'success',
       custoTotalCombustivel: parseFloat(custoCombustivel.toFixed(2)),
       valorPorPassageiro,
-      emissaoCarbonoKg: emissaoCarbono
+      emissaoCarbonoKg: emissaoCarbono,
     });
   } catch (erro) {
     next(erro);
@@ -56,8 +82,8 @@ export async function criarCarona(req: Request, res: Response, next: NextFunctio
     if (valorSugerido === undefined) {
       const consumoCarro = carro.kmPerL || 10;
       const precoLitro = 6.00;
-      const passageiros = maxPassageiros || carro.maxPassengers || 4;
-      const custoCombustivel = (kmRodados / consumoCarro) * precoLitro;
+      const passageiros = getPassengerCount(maxPassageiros);
+      const custoCombustivel = (Number(kmRodados) / consumoCarro) * precoLitro;
       valorSugerido = parseFloat((custoCombustivel / passageiros).toFixed(2));
     }
 
@@ -65,19 +91,19 @@ export async function criarCarona(req: Request, res: Response, next: NextFunctio
       idMotorista,
       idCarro,
       status: 'pendente',
-      valorPorPassageiro: valorSugerido,
-      kmRodados,
+      valorPorPassageiro: Number(valorSugerido),
+      kmRodados: Number(kmRodados),
+      maxPassageiros: getPassengerCount(maxPassageiros),
       cepInicial,
       cepFinal,
       dataCarona,
       horaCarona,
-      maxPassageiros: maxPassageiros || carro.maxPassengers || 4
     });
 
     res.status(201).json({
       status: 'success',
       message: 'Carona criada com sucesso!',
-      carona: novaCarona
+      carona: novaCarona,
     });
   } catch (erro) {
     next(erro);
@@ -104,7 +130,7 @@ export async function executarCarona(req: Request, res: Response, next: NextFunc
     res.status(200).json({
       status: 'success',
       message: 'Carona iniciada!',
-      carona: caronaAtualizada
+      carona: caronaAtualizada,
     });
   } catch (erro) {
     next(erro);
@@ -131,7 +157,7 @@ export async function finalizarCarona(req: Request, res: Response, next: NextFun
     res.status(200).json({
       status: 'success',
       message: 'Carona finalizada com sucesso!',
-      carona: caronaAtualizada
+      carona: caronaAtualizada,
     });
   } catch (erro) {
     next(erro);

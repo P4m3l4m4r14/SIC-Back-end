@@ -10,7 +10,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     const { email, senha, username } = req.body;
 
     if((!username && !senha) || (!senha && !email)){
-      res.status(400).json({ status: 'error', message: 'Informe seu e-mail ou nome de usuário e a sua senha' });
+      res.status(400).json({ status: 'error', message: 'Informe seu e-mail ou nome de usuÃ¡rio e a sua senha' });
       return;
     }
 
@@ -28,7 +28,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     }
 
     if (!user.senha) {
-      res.status(400).json({ status: 'error', message: 'Senha nÃ£o cadastrada para este usuÃ¡rio.' });
+      res.status(400).json({ status: 'error', message: 'Senha nÃƒÂ£o cadastrada para este usuÃƒÂ¡rio.' });
       return;
     }
 
@@ -45,7 +45,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     }
 
     const token = jwt.sign(
-      { sub: user.id, email: user.email },
+      { id: user.id, sub: user.id, email: user.email },
       secret,
       { expiresIn: '1d' }
     );
@@ -70,21 +70,21 @@ export async function register(req: Request, res: Response, next: NextFunction):
     const {email, username, senha, name, cpf, fone, profilePhoto, bornDate} = req.body;
 
     if(!email || !senha || !name || !cpf || !bornDate || !username){
-      res.status(400).json({error: 'HÃ¡ dados faltando!'})
+      res.status(400).json({error: 'HÃƒÂ¡ dados faltando!'})
     }
 
     if(!profilePhoto){
-      res.status(400).json({error: 'Foto de perfil Ã© obrigatÃ³ria'})
+      res.status(400).json({error: 'Foto de perfil ÃƒÂ© obrigatÃƒÂ³ria'})
     }
 
     if(await User.findByEmail(email)){
-      res.status(400).json({error: 'E-mail jÃ¡ cadastrado'})
+      res.status(400).json({error: 'E-mail jÃƒÂ¡ cadastrado'})
     }
     if(await User.findByUsername(username)){
-      res.status(400).json({error: 'Nome de usuÃ¡rio jÃ¡ cadastrado'})
+      res.status(400).json({error: 'Nome de usuÃƒÂ¡rio jÃƒÂ¡ cadastrado'})
     }
     if(await User.findByCPF(cpf)){
-      res.status(400).json({error: 'CPF jÃ¡ cadastrado'})
+      res.status(400).json({error: 'CPF jÃƒÂ¡ cadastrado'})
     }
 
     const {data: authData, error: authError} = await supabase.auth.admin.createUser({
@@ -127,7 +127,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
 
     res.status(201).json({
       status: 'success',
-      message: 'UsuÃ¡rio cadastrado com sucesso!',
+      message: 'UsuÃƒÂ¡rio cadastrado com sucesso!',
       user:{
         id: newuser.user_id,
         name: newuser.name,

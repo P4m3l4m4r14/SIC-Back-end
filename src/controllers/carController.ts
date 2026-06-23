@@ -6,21 +6,21 @@ import { supabase } from '../config/supabaseClient';
 
 export async function registerCar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { driverId, carName, maxPassengers, plate, crlv, kmPerL } = req.body;
+    const { driverId, carName, plate, crlv, kmPerL } = req.body;
     const normalizedPlate = plate?.toUpperCase();
 
     if (!driverId || !normalizedPlate) {
-      res.status(400).json({ status: 'error', message: 'driverId e plate são obrigatórios.' });
+      res.status(400).json({ status: 'error', message: 'driverId e plate sao obrigatorios.' });
       return;
     }
 
     if (!await Driver.findById(driverId)) {
-      res.status(404).json({ status: 'error', message: 'Motorista não encontrado.' });
+      res.status(404).json({ status: 'error', message: 'Motorista nao encontrado.' });
       return;
     }
 
     if (await Car.findByPlate(normalizedPlate)) {
-      res.status(409).json({ status: 'error', message: 'Carro já cadastrado.' });
+      res.status(409).json({ status: 'error', message: 'Carro ja cadastrado.' });
       return;
     }
 
@@ -37,50 +37,77 @@ export async function editCar(req: CustomRequest, res: Response, next: NextFunct
   try {
     const userId = req.userId;
 
-    let driver = null;
-    
-    if(userId){
-      driver = await Driver.findById(userId);
-      if(!driver){
-        res.status(400).json({error: 'Motorista não encontrado'})
+    if (!userId) {
+      res.status(400).json({ status: 'error', message: 'Informe o ID do usuario.' });
+      return;
+    }
+
+    const driver = await Driver.findByUserId(userId);
+    if (!driver) {
+      res.status(404).json({ status: 'error', message: 'Motorista nao encontrado.' });
+      return;
+    }
+
+    if (!driver.carId) {
+      res.status(400).json({ status: 'error', message: 'Motorista nao possui carro cadastrado.' });
+      return;
+    }
+
+    const car = await Car.findById(driver.carId);
+    if (!car) {
+      res.status(404).json({ status: 'error', message: 'Carro nao encontrado.' });
+      return;
+    }
+
+    const { carName, plate, crlv, kmPerL } = req.body;
+    const updateData: Record<string, string | number> = {};
+
+    if (carName) {
+      updateData.car_name = carName;
+    }
+
+    if (plate) {
+      const normalizedPlate = String(plate).toUpperCase();
+      const existingCar = await Car.findByPlate(normalizedPlate);
+
+      if (existingCar && existingCar.carId !== car.carId) {
+        res.status(409).json({ status: 'error', message: 'Placa ja cadastrada.' });
         return;
       }
-    }else{
-      res.status(400).json({error: 'Informe o ID do usuário'})
-      return;
+
+      updateData.plate = normalizedPlate;
     }
 
-    let car = null;
-    if(driver.carId){
-      car = await Car.findById(driver.carId);
-      if(!car){
-        res.status(400).json({error: 'Carro não encontrado'})
+    if (crlv) {
+      updateData.crlv = crlv;
+    }
+
+    if (kmPerL !== undefined && kmPerL !== null && kmPerL !== '') {
+      const numericKmPerL = Number(kmPerL);
+
+      if (!Number.isFinite(numericKmPerL) || numericKmPerL <= 0) {
+        res.status(400).json({ status: 'error', message: 'kmPerL deve ser um numero maior que zero.' });
         return;
       }
-    }else{
-      res.status(400).json({error: 'Motorista não possui carro cadastrado'})
+
+      updateData.km_per_l = numericKmPerL;
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      res.status(400).json({ status: 'error', message: 'Informe pelo menos um campo para atualizar.' });
       return;
     }
 
-    const { carName, maxPassengers, plate, crlv, kmPerL } = req.body;
+    const { error } = await supabase
+      .from('carro')
+      .update(updateData)
+      .eq('car_id', car.carId);
 
-    if(!carName && !plate && !crlv && !kmPerL){
-      res.status(400).json({error: 'Informe pelo menos um campo para atualizar'})
-      return;
-    }
-
-    if(carName){
-      supabase.from('carro').update({ car_name: carName }).eq('car_id', car.carId);
-    }
-    if(plate && crlv){
-      supabase.from('carro').update({ plate: plate, crlv: crlv }).eq('car_id', car.carId);
-    }
-    if(kmPerL){
-      supabase.from('carro').update({ km_per_l: kmPerL }).eq('car_id', car.carId);
+    if (error) {
+      throw error;
     }
 
     res.status(200).json({ status: 'success', message: 'Carro atualizado com sucesso.' });
-    return;
   } catch (error) {
     next(error);
   }

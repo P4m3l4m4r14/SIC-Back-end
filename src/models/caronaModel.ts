@@ -10,11 +10,18 @@ export interface ICaronaAtributos {
   avaliacaoMotorista?: number;
   valorPorPassageiro?: number;
   kmRodados?: number;
+  maxPassageiros?: number;
   cepInicial?: string;
   cepFinal?: string;
   dataCarona?: string;
   horaCarona?: string;
-  maxPassageiros?: number;
+}
+
+export interface ICaronaFilters {
+  origem?: string;
+  destino?: string;
+  data?: string;
+  status?: string;
 }
 
 export class Carona implements ICaronaAtributos {
@@ -26,11 +33,11 @@ export class Carona implements ICaronaAtributos {
   public readonly avaliacaoMotorista?: number;
   public readonly valorPorPassageiro?: number;
   public readonly kmRodados?: number;
+  public readonly maxPassageiros?: number;
   public readonly cepInicial?: string;
   public readonly cepFinal?: string;
   public readonly dataCarona?: string;
   public readonly horaCarona?: string;
-  public readonly maxPassageiros?: number;
 
   constructor(props: ICaronaAtributos) {
     this.idCarona = props.idCarona;
@@ -41,11 +48,11 @@ export class Carona implements ICaronaAtributos {
     this.avaliacaoMotorista = props.avaliacaoMotorista;
     this.valorPorPassageiro = props.valorPorPassageiro;
     this.kmRodados = props.kmRodados;
+    this.maxPassageiros = props.maxPassageiros;
     this.cepInicial = props.cepInicial;
     this.cepFinal = props.cepFinal;
     this.dataCarona = props.dataCarona;
     this.horaCarona = props.horaCarona;
-    this.maxPassageiros = props.maxPassageiros;
   }
 
   public static async findById(idCarona: string): Promise<Carona | null> {
@@ -58,6 +65,41 @@ export class Carona implements ICaronaAtributos {
     return error || !data ? null : Carona.fromData(data);
   }
 
+  public static async list(filters: ICaronaFilters = {}): Promise<Carona[]> {
+    let query = supabase
+      .from('carona')
+      .select('*')
+      .order('date', { ascending: true })
+      .order('hour', { ascending: true });
+
+    const status = filters.status?.trim();
+    if (status && status !== 'all' && status !== 'todas') {
+      query = query.eq('status', status);
+    } else if (!status) {
+      query = query.eq('status', 'pendente');
+    }
+
+    if (filters.origem?.trim()) {
+      query = query.ilike('cep_inicial', `%${filters.origem.trim()}%`);
+    }
+
+    if (filters.destino?.trim()) {
+      query = query.ilike('cep_final', `%${filters.destino.trim()}%`);
+    }
+
+    if (filters.data?.trim()) {
+      query = query.eq('date', filters.data.trim());
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      throw error;
+    }
+
+    return (data || []).map(Carona.fromData);
+  }
+
   public static async create(props: Omit<ICaronaAtributos, 'idCarona'>): Promise<Carona> {
     const { data, error } = await supabase
       .from('carona')
@@ -68,11 +110,11 @@ export class Carona implements ICaronaAtributos {
         status: props.status || 'pendente',
         value_per_passenger: props.valorPorPassageiro,
         km_rodados: props.kmRodados,
+        max_passengers: props.maxPassageiros,
         cep_inicial: props.cepInicial,
         cep_final: props.cepFinal,
         date: props.dataCarona,
         hour: props.horaCarona,
-        max_passengers: props.maxPassageiros,
       })
       .select()
       .single();
@@ -103,11 +145,11 @@ export class Carona implements ICaronaAtributos {
       avaliacaoMotorista: data.evaluation_driver ? Number(data.evaluation_driver) : undefined,
       valorPorPassageiro: data.value_per_passenger ? Number(data.value_per_passenger) : undefined,
       kmRodados: data.km_rodados ? Number(data.km_rodados) : undefined,
+      maxPassageiros: data.max_passengers !== null && data.max_passengers !== undefined ? Number(data.max_passengers) : undefined,
       cepInicial: data.cep_inicial,
       cepFinal: data.cep_final,
       dataCarona: data.date,
       horaCarona: data.hour,
-      maxPassageiros: data.max_passengers,
     });
   }
 }
