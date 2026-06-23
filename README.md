@@ -9,7 +9,7 @@ O **SIC (Sistema Integrado de Caronas)** tem como objetivo facilitar, organizar 
 O projeto está sendo construído com as seguintes tecnologias principais:
 * **Node.js & Express** - Arquitetura de backend e criação da API.
 * **Supabase** - Gerenciamento de banco de dados, autenticação e serviços em nuvem.
-* *(Adicione aqui outras tecnologias do frontend, como React ou TypeScript, se aplicável)*
+* **React Native** - Organização e manutenção da aplicação visual.
 
 ---
 
