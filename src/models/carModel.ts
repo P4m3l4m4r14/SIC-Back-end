@@ -4,7 +4,6 @@ import { supabase } from '../config/supabaseClient';
 export interface ICarAttributes {
   carId: string;
   carName?: string;
-  maxPassengers?: number;
   plate: string;
   driverId: string;
   crlv?: string;
@@ -14,7 +13,6 @@ export interface ICarAttributes {
 export class Car implements ICarAttributes {
   public readonly carId: string;
   public readonly carName?: string;
-  public readonly maxPassengers?: number;
   public readonly plate: string;
   public readonly driverId: string;
   public readonly crlv?: string;
@@ -23,7 +21,6 @@ export class Car implements ICarAttributes {
   constructor(props: ICarAttributes) {
     this.carId = props.carId;
     this.carName = props.carName;
-    this.maxPassengers = props.maxPassengers;
     this.plate = props.plate;
     this.driverId = props.driverId;
     this.crlv = props.crlv;
@@ -39,7 +36,6 @@ export class Car implements ICarAttributes {
     const { data, error } = await supabase.from('carro').insert({
       car_id: randomUUID(),
       car_name: props.carName,
-      max_passengers: props.maxPassengers,
       plate: props.plate,
       driver_id: props.driverId,
       crlv: props.crlv,
@@ -50,11 +46,15 @@ export class Car implements ICarAttributes {
     return Car.fromData(data);
   }
 
+  public static async findById(carId: string): Promise<Car | null> {
+    const { data, error } = await supabase.from('carro').select('*').eq('car_id', carId).maybeSingle();
+    return error || !data ? null : Car.fromData(data);
+  }
+
   private static fromData(data: any): Car {
     return new Car({
       carId: data.car_id,
       carName: data.car_name,
-      maxPassengers: data.max_passengers,
       plate: data.plate,
       driverId: data.driver_id,
       crlv: data.crlv,
