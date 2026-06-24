@@ -52,6 +52,23 @@ export class CaronaPassenger implements ICaronaPassengerAttributes {
       throw new Error('Solicitacao nao encontrada.');
     }
 
+    if (status === 'recusado') {
+      const { error } = await supabase
+        .from('carona_passengers')
+        .delete()
+        .eq('carona_id', caronaId)
+        .eq('passenger_id', passengerId);
+
+      if (error) throw error;
+
+      return new CaronaPassenger({
+        id: existing.id,
+        caronaId: existing.caronaId,
+        passengerId: existing.passengerId,
+        status,
+      });
+    }
+
     return new CaronaPassenger({
       id: existing.id,
       caronaId: existing.caronaId,
