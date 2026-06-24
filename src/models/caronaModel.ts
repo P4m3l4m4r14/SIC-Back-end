@@ -25,6 +25,15 @@ export interface ICaronaFilters {
   driverId?: string;
 }
 
+export interface ICaronaDetalhada extends ICaronaAtributos {
+  driverName?: string;
+  carName?: string;
+  plate?: string;
+  requestedPassengers: number;
+  acceptedPassengers: number;
+  availableSeats: number;
+}
+
 export class Carona implements ICaronaAtributos {
   public readonly idCarona?: string;
   public readonly idMotorista: string;
@@ -105,6 +114,32 @@ export class Carona implements ICaronaAtributos {
     return (data || []).map(Carona.fromData);
   }
 
+  public static async listDetailed(filters: ICaronaFilters = {}): Promise<ICaronaDetalhada[]> {
+    const caronas = await Carona.list(filters);
+    return Carona.enrich(caronas);
+  }
+
+  public static async listDetailedByIds(ids: string[]): Promise<ICaronaDetalhada[]> {
+    const uniqueIds = [...new Set(ids.filter(Boolean))];
+
+    if (uniqueIds.length === 0) {
+      return [];
+    }
+
+    const { data, error } = await supabase
+      .from('carona')
+      .select('*')
+      .in('carona_id', uniqueIds)
+      .order('date', { ascending: true })
+      .order('hour', { ascending: true });
+
+    if (error) {
+      throw error;
+    }
+
+    return Carona.enrich((data || []).map(Carona.fromData));
+  }
+
   public static async create(props: Omit<ICaronaAtributos, 'idCarona'>): Promise<Carona> {
     const { data, error } = await supabase
       .from('carona')
@@ -138,6 +173,92 @@ export class Carona implements ICaronaAtributos {
 
     if (error) throw error;
     return Carona.fromData(data);
+  }
+
+  private static async enrich(caronas: Carona[]): Promise<ICaronaDetalhada[]> {
+    if (caronas.length === 0) {
+      return [];
+    }
+
+    const driverIds = [...new Set(caronas.map((carona) => carona.idMotorista).filter(Boolean))];
+    const carIds = [...new Set(caronas.map((carona) => carona.idCarro).filter(Boolean))];
+    const caronaIds = [...new Set(caronas.map((carona) => carona.idCarona).filter(Boolean))] as string[];
+
+    const [driversResult, carsResult, requestsResult] = await Promise.all([
+      driverIds.length
+        ? supabase.from('driver').select('driver_id, user_id').in('driver_id', driverIds)
+        : Promise.resolve({ data: [], error: null }),
+      carIds.length
+        ? supabase.from('carro').select('car_id, car_name, plate').in('car_id', carIds)
+        : Promise.resolve({ data: [], error: null }),
+      caronaIds.length
+        ? supabase.from('carona_passengers').select('*').in('carona_id', caronaIds)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+
+    if (driversResult.error) throw driversResult.error;
+    if (carsResult.error) throw carsResult.error;
+    if (requestsResult.error) throw requestsResult.error;
+
+    const drivers = driversResult.data ?? [];
+    const userIds = [...new Set(drivers.map((driver: any) => driver.user_id).filter(Boolean))];
+    const usersResult = userIds.length
+      ? await supabase.from('User').select('user_id, name').in('user_id', userIds)
+      : { data: [], error: null };
+
+    if (usersResult.error) throw usersResult.error;
+
+    const driversById = new Map(drivers.map((driver: any) => [driver.driver_id, driver]));
+    const usersById = new Map((usersResult.data ?? []).map((user: any) => [user.user_id, user]));
+    const carsById = new Map((carsResult.data ?? []).map((car: any) => [car.car_id, car]));
+    const requestStatsByCarona = new Map<string, { requested: number; accepted: number }>();
+
+    for (const request of requestsResult.data ?? []) {
+      const caronaId = request.carona_id;
+      const requestStatus = request.status ?? 'pendente';
+      const stats = requestStatsByCarona.get(caronaId) ?? { requested: 0, accepted: 0 };
+
+      if (requestStatus !== 'recusado') {
+        stats.requested += 1;
+      }
+
+      if (requestStatus === 'aceito') {
+        stats.accepted += 1;
+      }
+
+      requestStatsByCarona.set(caronaId, stats);
+    }
+
+    return caronas.map((carona) => {
+      const driver = driversById.get(carona.idMotorista);
+      const user = driver ? usersById.get(driver.user_id) : undefined;
+      const car = carsById.get(carona.idCarro);
+      const stats = carona.idCarona ? requestStatsByCarona.get(carona.idCarona) : undefined;
+      const totalSeats = carona.maxPassageiros ?? 4;
+      const acceptedPassengers = stats?.accepted ?? 0;
+
+      return {
+        idCarona: carona.idCarona,
+        idMotorista: carona.idMotorista,
+        idCarro: carona.idCarro,
+        status: carona.status,
+        avaliacaoPassageiro: carona.avaliacaoPassageiro,
+        avaliacaoMotorista: carona.avaliacaoMotorista,
+        valorPorPassageiro: carona.valorPorPassageiro,
+        kmRodados: carona.kmRodados,
+        maxPassageiros: totalSeats,
+        cepInicial: carona.cepInicial,
+        cepFinal: carona.cepFinal,
+        dataCarona: carona.dataCarona,
+        horaCarona: carona.horaCarona,
+        driverName: user?.name,
+        carName: car?.car_name,
+        plate: car?.plate,
+        requestedPassengers: stats?.requested ?? 0,
+        acceptedPassengers,
+        availableSeats: Math.max(totalSeats - acceptedPassengers, 0),
+      };
+    });
   }
 
   private static fromData(data: any): Carona {

@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+﻿import { Request, Response, NextFunction } from 'express';
 import { Carona } from '../models/caronaModel';
 import { Car } from '../models/carModel';
 
@@ -14,7 +14,7 @@ function optionalQueryString(value: unknown): string | undefined {
 
 export async function listarCaronas(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const caronas = await Carona.list({
+    const caronas = await Carona.listDetailed({
       origem: optionalQueryString(req.query.origem),
       destino: optionalQueryString(req.query.destino),
       data: optionalQueryString(req.query.data),

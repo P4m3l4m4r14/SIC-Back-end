@@ -1,4 +1,5 @@
-import { Request, Response, NextFunction } from 'express';
+﻿import { Request, Response, NextFunction } from 'express';
+import { Carona } from '../models/caronaModel';
 import { CaronaPassenger, CaronaPassengerStatus } from '../models/caronaPassengerModel';
 import { Evaluation } from '../models/evaluationModel';
 import { supabase } from '../config/supabaseClient';
@@ -34,12 +35,19 @@ export async function requestCarona(req: Request, res: Response, next: NextFunct
       return;
     }
 
-    if (!await Evaluation.findCarona(caronaId)) {
+    const [carona] = await Carona.listDetailedByIds([caronaId]);
+    if (!carona) {
       res.status(404).json({ status: 'error', message: 'Carona nao encontrada.' });
       return;
     }
 
-    if (await CaronaPassenger.find(caronaId, passengerId)) {
+    if (carona.availableSeats <= 0) {
+      res.status(409).json({ status: 'error', message: 'Carona sem vagas disponiveis.' });
+      return;
+    }
+
+    const existingRequest = await CaronaPassenger.find(caronaId, passengerId);
+    if (existingRequest) {
       res.status(409).json({ status: 'error', message: 'Passageiro ja solicitou esta carona.' });
       return;
     }
@@ -97,6 +105,31 @@ export async function listCaronaRequests(req: Request, res: Response, next: Next
   }
 }
 
+export async function listPassengerCaronaRequests(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const passengerId = requiredString(req.params.passengerId);
+
+    if (!passengerId) {
+      res.status(400).json({ status: 'error', message: 'passengerId invalido.' });
+      return;
+    }
+
+    const solicitacoes = await CaronaPassenger.listByPassenger(passengerId);
+    const caronaIds = solicitacoes.map((solicitacao) => solicitacao.caronaId);
+    const caronas = await Carona.listDetailedByIds(caronaIds);
+    const caronasById = new Map(caronas.map((carona) => [carona.idCarona, carona]));
+
+    const solicitacoesComCarona = solicitacoes.map((solicitacao) => ({
+      ...solicitacao,
+      carona: caronasById.get(solicitacao.caronaId),
+    }));
+
+    res.status(200).json({ solicitacoes: solicitacoesComCarona });
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function answerCaronaRequest(req: Request, res: Response, next: NextFunction, status: CaronaPassengerStatus): Promise<void> {
   try {
     const caronaId = requiredString(req.params.caronaId);
@@ -107,13 +140,20 @@ async function answerCaronaRequest(req: Request, res: Response, next: NextFuncti
       return;
     }
 
-    if (!await Evaluation.findCarona(caronaId)) {
+    const [carona] = await Carona.listDetailedByIds([caronaId]);
+    if (!carona) {
       res.status(404).json({ status: 'error', message: 'Carona nao encontrada.' });
       return;
     }
 
-    if (!await CaronaPassenger.find(caronaId, passengerId)) {
+    const existingRequest = await CaronaPassenger.find(caronaId, passengerId);
+    if (!existingRequest) {
       res.status(404).json({ status: 'error', message: 'Solicitacao nao encontrada.' });
+      return;
+    }
+
+    if (status === 'aceito' && existingRequest.status !== 'aceito' && carona.availableSeats <= 0) {
+      res.status(409).json({ status: 'error', message: 'Carona sem vagas disponiveis.' });
       return;
     }
 
