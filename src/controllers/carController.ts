@@ -14,6 +14,13 @@ export async function registerCar(req: Request, res: Response, next: NextFunctio
       return;
     }
 
+    // Validar formato de placa Mercosul: AAA0A00 (3 letras, 1 dígito, 1 letra, 2 dígitos)
+    const mercosulRegex = /^[A-Z]{3}\d[A-Z]\d{2}$/;
+    if (!mercosulRegex.test(normalizedPlate)) {
+      res.status(400).json({ status: 'error', message: 'Placa deve seguir o formato Mercosul: AAA0A00 (ex: POA4O01).' });
+      return;
+    }
+
     if (!await Driver.findById(driverId)) {
       res.status(404).json({ status: 'error', message: 'Motorista nao encontrado.' });
       return;
@@ -68,6 +75,14 @@ export async function editCar(req: CustomRequest, res: Response, next: NextFunct
 
     if (plate) {
       const normalizedPlate = String(plate).toUpperCase();
+      
+      // Validar formato de placa Mercosul: AAA0A00 (3 letras, 1 dígito, 1 letra, 2 dígitos)
+      const mercosulRegex = /^[A-Z]{3}\d[A-Z]\d{2}$/;
+      if (!mercosulRegex.test(normalizedPlate)) {
+        res.status(400).json({ status: 'error', message: 'Placa deve seguir o formato Mercosul: AAA0A00 (ex: POA4O01).' });
+        return;
+      }
+
       const existingCar = await Car.findByPlate(normalizedPlate);
 
       if (existingCar && existingCar.carId !== car.carId) {
