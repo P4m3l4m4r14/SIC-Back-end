@@ -152,6 +152,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
         name: newUser.name,
       },
     });
+    return;
   } catch (error) {
     next(error);
   }

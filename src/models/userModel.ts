@@ -121,3 +121,5 @@ export class User implements IUserAttributes {
     });
   }
 }
+
+export { supabase };
