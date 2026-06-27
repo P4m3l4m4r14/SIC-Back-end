@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Guia de Execução dos Testes Unitários</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.6;
+      margin: 40px;
+      background-color: #ffffff;
+    }
+    .header-container {
+      text-align: center;
+      margin-bottom: 40px;
+      border-bottom: 3px double #3b82f6;
+      padding-bottom: 20px;
+    }
+    .header-container h1 {
+      color: #1e3a8a;
+      font-size: 22pt;
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .header-container p {
+      margin: 5px 0;
+      color: #64748b;
+      font-size: 11pt;
+    }
+    h2 {
+      color: #1e40af;
+      font-size: 14pt;
+      margin-top: 30px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
+      page-break-after: avoid;
+    }
+    p, li {
+      font-size: 10.5pt;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    code {
+      font-family: Consolas, Monaco, "Andale Mono", monospace;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9.5pt;
+    }
+    pre {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 15px;
+      overflow-x: auto;
+      margin: 15px 0;
+      page-break-inside: avoid;
+    }
+    pre code {
+      background-color: transparent;
+      padding: 0;
+      color: #0f172a;
+      font-size: 9.5pt;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 8.5pt;
+      font-weight: bold;
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+    .file-tree {
+      font-family: Consolas, Monaco, monospace;
+      background-color: #f8fafc;
+      border-left: 4px solid #3b82f6;
+      padding: 12px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 15px 0;
+      white-space: pre;
+      font-size: 9.5pt;
+      color: #334155;
+      page-break-inside: avoid;
+    }
+    .highlight {
+      color: #2563eb;
+      font-weight: bold;
+    }
+    .success-box {
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #22c55e;
+      padding: 15px;
+      border-radius: 6px;
+      margin: 20px 0;
+      page-break-inside: avoid;
+    }
+    .success-box h3 {
+      margin-top: 0;
+      color: #166534;
+      font-size: 11pt;
+    }
+    .success-box pre {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 0;
+    }
+    .footer {
+      margin-top: 50px;
+      text-align: center;
+      font-size: 9pt;
+      color: #94a3b8;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 15px;
+    }
+    /* Estilos de Impressão */
+    @media print {
+      body {
+        margin: 15mm;
+        color: #000000;
+      }
+      pre, .file-tree, .success-box {
+        background-color: #fafafa !important;
+        border: 1px solid #cccccc !important;
+        page-break-inside: avoid;
+      }
+      .success-box pre {
+        background-color: #ffffff !important;
+      }
+      a {
+        color: #000000;
+        text-decoration: none;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-container">
+    <h1>Manual de Execução de Testes Unitários</h1>
+    <p><strong>Disciplina</strong>: Engenharia de Software</p>
+    <p><strong>Avaliação</strong>: Lista de Avaliação 2</p>
+    <p><strong>Data de Entrega</strong>: 26 de Junho de 2026</p>
+  </div>
+
+  <h2>1. 🛠️ Tecnologias e Ferramentas</h2>
+  <p>Para o desenvolvimento e a execução dos testes automatizados, foram utilizadas as seguintes tecnologias:</p>
+  <ul>
+    <li><span class="highlight">Jest</span>: Framework de testes automatizados em JavaScript/TypeScript.</li>
+    <li><span class="highlight">ts-jest</span>: Pré-processador TypeScript que permite ao Jest executar arquivos TypeScript diretamente sem compilação prévia.</li>
+    <li><span class="highlight">Express & TypeScript</span>: Tecnologias bases da API testada.</li>
+  </ul>
+
+  <h2>2. 📂 Estrutura de Arquivos</h2>
+  <p>Abaixo está a disposição dos arquivos criados e configurados no repositório do projeto para rodar a suíte de testes:</p>
+  <div class="file-tree">
+├── jest.config.js                    # Configuração de ambiente do Jest (raiz)
+├── package.json                      # Scripts de inicialização e dependências (raiz)
+└── src/
+    ├── controllers/
+    │   ├── caronaController.ts       # Módulo original da aplicação (Controller)
+    │   └── _tests_/
+    │       └── caronaController.test.ts # Suíte com os 10 testes unitários criados
+    └── models/
+        ├── carModel.ts               # Model de Carro
+        └── caronaModel.ts            # Model de Carona</div>
+
+  <h2>3. 🚀 Passo a Passo para Execução</h2>
+
+  <h3>Passo 3.1: Instalar Dependências</h3>
+  <p>Abra o terminal de comandos do sistema operacional na raiz do projeto e execute o comando abaixo para instalar as ferramentas de testes no ambiente de desenvolvimento:</p>
+  <pre><code>npm install --save-dev jest ts-jest @types/jest @types/express supertest @types/supertest</code></pre>
+
+  <h3>Passo 3.2: Configurar o Jest</h3>
+  <p>Para integrar o compilador TypeScript ao Jest, configure o arquivo de inicialização na raiz executando:</p>
+  <pre><code>npx ts-jest config:init</code></pre>
+  <p>Isso garantirá que o arquivo <code class="highlight">jest.config.js</code> esteja criado corretamente para carregar o preset do TypeScript.</p>
+
+  <h3>Passo 3.3: Configurar os Scripts de Execução</h3>
+  <p>Certifique-se de que a tag <code>"scripts"</code> dentro do arquivo <code>package.json</code> da aplicação possua a chamada para a execução dos testes conforme abaixo:</p>
+  <pre><code>"scripts": {
+  "test": "jest",
+  "test:watch": "jest --watch"
+}</code></pre>
+
+  <h3>Passo 3.4: Rodar os Testes</h3>
+  <p>Com as configurações prontas, digite o comando abaixo na linha de comandos para iniciar a execução:</p>
+  <pre><code>npm test</code></pre>
+  <p>Se preferir executar isoladamente apenas os testes criados neste módulo de caronas, utilize:</p>
+  <pre><code>npm test caronaController</code></pre>
+
+  <h2>4. 📈 Resultado da Execução dos Testes</h2>
+  <p>Ao concluir a execução de forma bem-sucedida, o console retornará a listagem verde contendo os 10 testes funcionais criados para a validação das rotas de caronas:</p>
+  
+  <div class="success-box">
+    <h3>Terminal do Sistema - Relatório de Sucesso</h3>
+    <pre><code> PASS  src/controllers/_tests_/caronaController.test.ts
+  Carona Controller Unit Tests
+    ✓ 1. listarCaronas deve retornar 200 e chamar listDetailed com os filtros corretos (8 ms)
+    ✓ 2. listarCaronas deve chamar o middleware next ao ocorrer um erro no banco de dados (1 ms)
+    ✓ 3. calcularValorCarona deve retornar 400 se idCarro ou kmRodados estiverem ausentes
+    ✓ 4. calcularValorCarona deve retornar 404 se o carro correspondente não for encontrado (1 ms)
+    ✓ 5. calcularValorCarona deve retornar 200 e calcular os valores corretamente com dados válidos (1 ms)
+    ✓ 6. criarCarona deve retornar 400 se algum campo obrigatório estiver ausente (1 ms)
+    ✓ 7. criarCarona deve retornar 404 se o carro associado não for encontrado (1 ms)
+    ✓ 8. criarCarona deve calcular o valor sugerido de combustível se não fornecido e criar a carona com status 201 (2 ms)
+    ✓ 9. executarCarona deve atualizar o status para "em_andamento" se a carona existir (1 ms)
+    ✓ 10. finalizarCarona deve retornar 404 se a carona a ser finalizada não existir (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        0.723 s
+Ran all test suites.</code></pre>
+  </div>
+
+  <div class="footer">
+    Documento gerado automaticamente para a Lista de Avaliação 2 de Engenharia de Software.
+  </div>
+
+</body>
+</html>
